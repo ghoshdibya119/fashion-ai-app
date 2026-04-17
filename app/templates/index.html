@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fashion Inspiration Library</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Fashion Inspiration Library</h1>
+      <p>Upload, auto-classify, search, filter, and annotate garment inspiration images.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>Upload image</h2>
+      <form action="/upload" method="post" enctype="multipart/form-data" class="form-grid">
+        <input type="text" name="designer" placeholder="Designer name" />
+        <input type="file" name="file" accept="image/*" required />
+        <button type="submit">Upload & classify</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Search and filters</h2>
+      <form method="get" action="/" class="form-grid filters">
+        <input type="text" name="q" placeholder="Search descriptions or notes" value="{{ params.get('q','') }}" />
+        {% for field, values in filter_options.items() %}
+        <select name="{{ field }}">
+          <option value="">{{ field.replace('_', ' ').title() }}</option>
+          {% for value in values %}
+          <option value="{{ value }}" {% if params.get(field) == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+        {% endfor %}
+        <div class="actions">
+          <button type="submit">Apply filters</button>
+          <a href="/" class="clear-btn">Clear</a>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h2>Image library</h2>
+      <div class="grid">
+        {% for item in items %}
+        <article class="card">
+          <img src="{{ item.image_path }}" alt="Uploaded fashion inspiration image" />
+          <div class="card-body">
+            <h3>{{ item.garment_type|title }} · {{ item.style|title }}</h3>
+            <p>{{ item.description }}</p>
+            <div class="meta">
+              <span>{{ item.material }}</span>
+              <span>{{ item.color_palette }}</span>
+              <span>{{ item.pattern }}</span>
+              <span>{{ item.occasion }}</span>
+              <span>{{ item.continent }} / {{ item.country }} / {{ item.city }}</span>
+              <span>{{ item.month }} {{ item.year }}</span>
+              <span>Designer: {{ item.designer }}</span>
+            </div>
+            <div class="note-box">
+              <strong>AI trend notes:</strong>
+              <p>{{ item.trend_notes }}</p>
+            </div>
+            <div class="note-box user-note">
+              <strong>Designer annotations:</strong>
+              <p>Tags: {{ item.annotation_tags or 'None' }}</p>
+              <p>Notes: {{ item.annotation_notes or 'None' }}</p>
+            </div>
+            <form action="/annotate/{{ item.id }}" method="post" class="form-grid">
+              <input type="text" name="annotation_tags" placeholder="Add tags" />
+              <textarea name="annotation_notes" placeholder="Add notes"></textarea>
+              <button type="submit">Save annotation</button>
+            </form>
+          </div>
+        </article>
+        {% else %}
+        <p>No images found yet. Upload one to begin.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>
